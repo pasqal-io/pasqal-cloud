@@ -116,9 +116,8 @@ class PasqalCloudConnection(RemoteConnection):
         )
         # Add jobs to the supplied batch, or create a new batch when none is given.
         if batch_id:
-            submit_jobs_fn = retry(self.cloud_client.add_jobs)
             old_job_ids = self._get_job_ids(batch_id)
-            batch = submit_jobs_fn(
+            batch = self.cloud_client.add_jobs(
                 batch_id,
                 jobs=job_params,
                 wait=wait,
@@ -129,8 +128,7 @@ class PasqalCloudConnection(RemoteConnection):
                 if job_id not in old_job_ids
             ]
         else:
-            create_batch_fn = retry(self.cloud_client.create_batch)
-            batch = create_batch_fn(
+            batch = self.cloud_client.create_batch(
                 serialized_sequence=sequence.to_abstract_repr(),
                 jobs=job_params,
                 device_type=device_type,

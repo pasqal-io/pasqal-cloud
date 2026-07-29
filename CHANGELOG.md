@@ -26,6 +26,10 @@ All notable changes to this project will be documented in this file.
 * `auth0-python` is no longer a dependency at all (it was only used by tests)
 * `Batch` exposes `queue_position` and `estimated_start_seconds` (QPU only),
   updated by `batch.refresh()` and `get_batch()`
+* Fixes
+    - Creating a batch, rebatching and adding jobs wait up to 5 minutes for the
+      response (`PASQAL_CLOUD_LONG_REQUEST_TIMEOUT`) and are only retried when
+      not processed by the server (429, connect timeout), to avoid duplicates
 
 ## [0.24.0]
 
