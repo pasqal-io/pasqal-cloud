@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Next release
 
+* Fixes
+    - Creating a batch, rebatching and adding jobs wait up to 5 minutes for the
+      response (`PASQAL_CLOUD_LONG_REQUEST_TIMEOUT`) and are only retried when
+      not processed by the server (429, connect timeout), to avoid duplicates
+
 ## [0.25.0]
 
 ### pasqal-cloud
