@@ -173,7 +173,11 @@ class PasswordGrantTokenProvider(ExpiringTokenProvider):
             self.config.token_endpoint, data=data, verify=self.verify
         )
         if response.status_code >= 400:
-            error_description = self._get_error_message(response.json())
+            try:
+                content = response.json()
+            except ValueError:
+                content = {}  # e.g. an HTML error page: report the HTTP status
+            error_description = self._get_error_message(content) or response.reason
             raise HTTPError(
                 f"{response.status_code}: {error_description}", response=response
             )

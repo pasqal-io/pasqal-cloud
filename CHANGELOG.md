@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Next release
 
+### pasqal-cloud
+
+* A username/password login answered with a non-JSON error (e.g. an HTML page) raises
+  `TokenProviderError` with the HTTP status instead of a `JSONDecodeError`
+
 ## [0.25.0]
 
 ### pasqal-cloud
