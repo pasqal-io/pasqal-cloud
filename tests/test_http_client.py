@@ -683,3 +683,17 @@ def test_endpoints_follow_region_and_profile():
 def test_unknown_region_raises():
     with pytest.raises(ValueError, match="Unknown region 'us'"):
         HTTPClient(region="us")  # type: ignore[arg-type]
+
+
+def test_password_grant_html_error_reports_http_status(requests_mock):
+    # Keycloak's Deny Access answers the direct grant with an HTML error page.
+    requests_mock.post(
+        "https://auth/token",
+        status_code=401,
+        text="<!DOCTYPE html><html>Access denied</html>",
+        reason="Unauthorized",
+    )
+    config = TokenProviderConf("https://auth/token", "client", "aud", None, "password")
+
+    with pytest.raises(TokenProviderError, match="^401: Unauthorized$"):
+        PasswordGrantTokenProvider("u", "p", config)
