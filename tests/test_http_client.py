@@ -12,6 +12,7 @@ from pasqal_cloud import (
     Auth0Conf,
     config,
     Endpoints,
+    RebatchFilters,
 )
 from pasqal_cloud._version import __version__ as sdk_version
 from pasqal_cloud.authentication import (
@@ -375,6 +376,74 @@ class TestSDKRetry:
         with contextlib.suppress(requests.HTTPError):
             self.sdk._client._authenticated_request("GET", "http://test-domain")
         assert len(mock_request.request_history) == 6
+
+    @pytest.mark.parametrize(
+        ("response", "expected_calls"),
+        [
+            ({"status_code": 408}, 1),
+            ({"status_code": 500}, 1),
+            ({"status_code": 502}, 1),
+            ({"status_code": 504}, 1),
+            ({"exc": requests.ReadTimeout}, 1),
+            ({"exc": requests.ConnectionError}, 1),
+            ({"status_code": 429}, 6),
+            ({"exc": requests.ConnectTimeout}, 6),
+        ],
+        ids=[
+            "408",
+            "500",
+            "502",
+            "504",
+            "read_timeout",
+            "connection_error",
+            "429",
+            "connect_timeout",
+        ],
+    )
+    def test_non_idempotent_request_only_retries_when_not_processed(
+        self,
+        mock_request: requests_mock.mocker.Mocker,
+        response: dict,
+        expected_calls: int,
+    ):
+        """
+        A non-idempotent request may already have been processed by the server
+        when it fails, so it is only retried when the server surely did not
+        process it: rate limited, or the connection was never established.
+        """
+        mock_request.reset_mock()
+        mock_request.register_uri("POST", "http://test-domain", **response)
+
+        with contextlib.suppress(requests.RequestException):
+            self.sdk._client._authenticated_request(
+                "POST", "http://test-domain", payload={}, idempotent=False
+            )
+
+        assert len(mock_request.request_history) == expected_calls
+
+    @pytest.mark.parametrize(
+        "submit",
+        [
+            lambda client: client.send_batch({}),
+            lambda client: client.add_jobs("batch-id", []),
+            lambda client: client.rebatch("batch-id", RebatchFilters()),
+        ],
+        ids=["send_batch", "add_jobs", "rebatch"],
+    )
+    def test_submissions_are_sent_once_on_server_error(self, submit):
+        """
+        A submission failing with a server error may still have created
+        the batch or jobs, so it is sent once to avoid duplicates.
+        """
+        # Use a local mocker: the shared mock_request fixture is session-scoped,
+        # so a URI registered on it would still answer requests in later tests.
+        with requests_mock.Mocker() as mock:
+            mock.register_uri("POST", requests_mock.ANY, status_code=502)
+
+            with pytest.raises(requests.HTTPError):
+                submit(self.sdk._client)
+
+        assert mock.call_count == 1
 
     # re-enable gzip compression
     @patch(
