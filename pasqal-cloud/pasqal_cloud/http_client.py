@@ -17,7 +17,7 @@ import gzip
 import json
 import warnings
 from getpass import getpass
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from uuid import UUID
 
 import requests
@@ -44,6 +44,7 @@ from pasqal_cloud.endpoints import (
 )
 from pasqal_cloud.utils.constants import (
     HTTP_TIMEOUT,
+    LONG_REQUEST_TIMEOUT,
     skip_gzip_request_body,
     skip_ssl_verify,
 )
@@ -279,6 +280,8 @@ class HTTPClient:
         payload: Optional[Union[Mapping, Sequence[Mapping], Sequence[str]]] = None,
         params: Optional[Mapping[str, Any]] = None,
         gziped: bool = False,
+        timeout: Union[float, Tuple[float, Optional[float]]] = HTTP_TIMEOUT,
+        idempotent: bool = True,
     ) -> JSendPayload:
         if self.authenticator is None:
             command = login_command(self.profile)
@@ -293,7 +296,15 @@ class HTTPClient:
             "User-Agent": self.user_agent,
         }
 
-        if method == "GET":
+        if not idempotent:
+            # The server may have processed the request before any other error,
+            # so only retry when it was not: rate limited, or no connection.
+            request_with_retry = retry_http_error(
+                max_retries=5,
+                retry_status_code={429},
+                retry_exceptions=(requests.ConnectTimeout,),
+            )(self._request_with_status_check)
+        elif method == "GET":
             request_with_retry = retry_http_error(
                 max_retries=5,
                 retry_status_code={408, 425, 429, 500, 502, 504},
@@ -317,7 +328,7 @@ class HTTPClient:
         resp = request_with_retry(
             method,
             url,
-            timeout=HTTP_TIMEOUT,
+            timeout=timeout,
             headers=headers,
             auth=self.authenticator,
             params=params,
@@ -381,7 +392,12 @@ class HTTPClient:
     def send_batch(self, batch_data: Dict[str, Any]) -> Dict[str, Any]:
         batch_data.update({"project_id": self.project_id})
         response: Dict[str, Any] = self._authenticated_request(
-            "POST", self._get_url("send_batch"), batch_data, gziped=True
+            "POST",
+            self._get_url("send_batch"),
+            batch_data,
+            gziped=True,
+            timeout=LONG_REQUEST_TIMEOUT,
+            idempotent=False,
         )["data"]
         return response
 
@@ -462,6 +478,8 @@ class HTTPClient:
             "POST",
             self._get_url("rebatch", batch_id=batch_id),
             params=filters.model_dump(exclude_unset=True),
+            timeout=LONG_REQUEST_TIMEOUT,
+            idempotent=False,
         )["data"]
         return response
 
@@ -493,7 +511,12 @@ class HTTPClient:
         self, batch_id: str, jobs_data: Sequence[Mapping[str, Any]]
     ) -> Dict[str, Any]:
         response: Dict[str, Any] = self._authenticated_request(
-            "POST", self._get_url("add_jobs", batch_id=batch_id), jobs_data, gziped=True
+            "POST",
+            self._get_url("add_jobs", batch_id=batch_id),
+            jobs_data,
+            gziped=True,
+            timeout=LONG_REQUEST_TIMEOUT,
+            idempotent=False,
         )["data"]
         return response
 

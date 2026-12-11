@@ -24,6 +24,17 @@ CONFIG_DIR = Path(
 # Seconds, per HTTP request.
 HTTP_TIMEOUT = float(os.getenv("PASQAL_CLOUD_HTTP_TIMEOUT") or 30)
 
+# (connect, read) timeout, in seconds, for requests that can take longer
+# server-side than HTTP_TIMEOUT (e.g. submitting large sequences).
+# The read timeout is never shorter than HTTP_TIMEOUT, in case that one was raised.
+LONG_REQUEST_TIMEOUT = (
+    HTTP_TIMEOUT,
+    max(
+        HTTP_TIMEOUT,
+        float(os.getenv("PASQAL_CLOUD_LONG_REQUEST_TIMEOUT") or 300),
+    ),
+)
+
 
 def skip_ssl_verify() -> bool:
     """Disable SSL verification, for users behind a TLS-intercepting proxy whose
