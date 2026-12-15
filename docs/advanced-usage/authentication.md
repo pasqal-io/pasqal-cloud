@@ -20,6 +20,9 @@ from pasqal_cloud import PasqalCloudConnection
 connection = PasqalCloudConnection(project_id="your_project_id")
 ```
 
+This logs you in to the European (`fr`) platform, the default. To use another region, see
+[Log in to another region](#log-in-to-another-region).
+
 To manage your login:
 
 ```bash
@@ -51,6 +54,41 @@ giving the command to run to log in again.
     To be safe, log in just before submitting your jobs. If the queue is long, keep an eye
     on it and log in again before your jobs start.
 
+### Log in to another region
+
+Two regions are available: `fr` (Europe, the default) and `sa` (Saudi Arabia). Each region
+has its own login, so log in once per region you use.
+
+The `pasqal-cloud` command works on the active profile. The built-in `fr` and `sa`
+profiles target the production platform of each region. Activate one before logging in:
+
+```bash
+pasqal-cloud profile activate sa
+pasqal-cloud auth login
+```
+
+Switch back with `pasqal-cloud profile activate fr`. `pasqal-cloud auth status` lists your
+logins and marks the one of the active profile.
+
+In Python, the `region` argument selects the profile of that region, whatever the active
+profile is:
+
+```python
+from pasqal_cloud import PasqalCloudConnection
+
+connection = PasqalCloudConnection(project_id="your_project_id", region="sa")
+```
+
+Without `region`, the connection targets the active profile.
+
+!!! warning
+
+    A connection without `region` targets whichever profile is active at the time.
+    Activating another profile, for example from the `pasqal-cloud` command, silently
+    changes the region your scripts and notebooks target. **If you work with several
+    regions, always pass `region` when creating the connection**, so that each one targets
+    the region you expect.
+
 ## Log in with a service account
 
 Scripts running without a user, e.g. in CI, authenticate with the client ID and secret of
@@ -64,7 +102,6 @@ from pasqal_cloud.authentication import ClientCredentialsTokenProvider
 
 connection = PasqalCloudConnection(
     project_id="your_project_id",
-    region="sa",
     token_provider=ClientCredentialsTokenProvider(
         client_id=os.environ["PASQAL_CLOUD_CLIENT_ID"],
         client_secret=os.environ["PASQAL_CLOUD_CLIENT_SECRET"],
@@ -72,8 +109,8 @@ connection = PasqalCloudConnection(
 )
 ```
 
-The token is requested from the region of the connection, or from the active profile
-without a region.
+The token is requested from the `region` of the connection, or from the active profile
+without `region`.
 
 !!! warning
 
