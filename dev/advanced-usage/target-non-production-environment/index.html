@@ -8,7 +8,7 @@
       
       
       
-        <link rel="canonical" href="https://pasqal-io.github.io/pasqal-cloud/dev/advanced-usage/target-different-regions-and-environments/">
+        <link rel="canonical" href="https://pasqal-io.github.io/pasqal-cloud/dev/advanced-usage/target-non-production-environment/">
       
       
         <link rel="prev" href="../authentication/">
@@ -22,7 +22,7 @@
     
     
       
-        <title>Target different regions and environments - pasqal-cloud</title>
+        <title>Target a non-production environment - pasqal-cloud</title>
       
     
     
@@ -68,7 +68,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#target-different-regions-and-environments" class="md-skip">
+        <a href="#target-a-non-production-environment" class="md-skip">
           Skip to content
         </a>
       
@@ -106,7 +106,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Target different regions and environments
+              Target a non-production environment
             
           </span>
         </div>
@@ -399,63 +399,15 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  <span class="md-ellipsis">
-    Target different regions and environments
-  </span>
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
   <span class="md-ellipsis">
-    Target different regions and environments
+    Target a non-production environment
   </span>
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#access-a-different-region" class="md-nav__link">
-    <span class="md-ellipsis">
-      Access a different region
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#target-a-non-production-environment" class="md-nav__link">
-    <span class="md-ellipsis">
-      Target a non-production environment
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -701,32 +653,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#access-a-different-region" class="md-nav__link">
-    <span class="md-ellipsis">
-      Access a different region
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#target-a-non-production-environment" class="md-nav__link">
-    <span class="md-ellipsis">
-      Target a non-production environment
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -743,48 +669,23 @@
   
 
 
-<h1 id="target-different-regions-and-environments">Target different regions and environments</h1>
-<h2 id="access-a-different-region">Access a different region</h2>
-<p>By default, the European (<code>fr</code>) platform is targeted. Available regions are <code>"fr"</code>
-(default) and <code>"sa"</code> (Saudi-Arabia).</p>
-<p>Each config profile targets one deployment. The built-in <code>fr</code> and <code>sa</code>
-profiles target production. Activate one to select it for both the SDK and the
-<code>pasqal-cloud</code> command:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pasqal-cloud<span class="w"> </span>profile<span class="w"> </span>activate<span class="w"> </span>sa
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pasqal-cloud<span class="w"> </span>auth<span class="w"> </span>login
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pasqal_cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasqalCloudConnection</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">connection</span> <span class="o">=</span> <span class="n">PasqalCloudConnection</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="s2">"your_project_id"</span><span class="p">)</span>  <span class="c1"># targets sa</span>
-</code></pre></div>
-<p>In Python, the <code>region</code> argument selects the built-in profile of that region, even over
-the active profile:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">connection</span> <span class="o">=</span> <span class="n">PasqalCloudConnection</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="s2">"your_project_id"</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="s2">"sa"</span><span class="p">)</span>
-</code></pre></div>
-<p>Leave <code>region</code> out to use the active profile.</p>
-<div class="admonition warning">
-<p class="admonition-title">Warning</p>
-<p>Without <code>region</code>, a connection targets whichever profile is active at the time.
-Activating another profile, for example from the <code>pasqal-cloud</code> command, silently
-changes the region your scripts and notebooks target. <strong>If you work with several
-regions, always pass <code>region</code> when creating the connection</strong>, so that each one targets
-the region you expect.</p>
-</div>
-<h2 id="target-a-non-production-environment">Target a non-production environment</h2>
+<h1 id="target-a-non-production-environment">Target a non-production environment</h1>
+<p>To switch between the production regions, see
+<a href="../authentication/#log-in-to-another-region">Authentication</a>.</p>
 <p>This is intended for package developers or users who have been given access to non-prod
 environments of the Pasqal cloud platform.</p>
 <p>Environments are described by config profiles, stored in <code>~/.pasqal/config.json</code>.
 Create a profile for another environment, it prompts for its <code>issuer</code>,
 <code>client_id</code>, <code>audience</code>, <code>core_url</code> and <code>account_url</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pasqal-cloud<span class="w"> </span>profile<span class="w"> </span>create<span class="w"> </span>preprod-sa
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pasqal-cloud<span class="w"> </span>profile<span class="w"> </span>create<span class="w"> </span>preprod-sa
 </code></pre></div>
 <p>Then select it like the built-in profiles, for example:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pasqal-cloud<span class="w"> </span>profile<span class="w"> </span>activate<span class="w"> </span>preprod-sa
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>pasqal-cloud<span class="w"> </span>auth<span class="w"> </span>login
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pasqal-cloud<span class="w"> </span>profile<span class="w"> </span>activate<span class="w"> </span>preprod-sa
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>pasqal-cloud<span class="w"> </span>auth<span class="w"> </span>login
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pasqal_cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasqalCloudConnection</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">connection</span> <span class="o">=</span> <span class="n">PasqalCloudConnection</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="s2">"your_project_id"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pasqal_cloud</span><span class="w"> </span><span class="kn">import</span> <span class="n">PasqalCloudConnection</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">connection</span> <span class="o">=</span> <span class="n">PasqalCloudConnection</span><span class="p">(</span><span class="n">project_id</span><span class="o">=</span><span class="s2">"your_project_id"</span><span class="p">)</span>
 </code></pre></div>
 <p><code>pasqal-cloud profile show</code> shows the values of the active profile,
 <code>pasqal-cloud profile edit &lt;name&gt;</code> changes them and
