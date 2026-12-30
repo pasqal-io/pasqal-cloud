@@ -1,15 +1,14 @@
-import contextlib
 import dataclasses
 import json
 from uuid import uuid4
 
 import pytest
 import requests_mock
+from pasqal_cloud.backends import RemoteMPSBackend
+from pasqal_cloud.pasqal_cloud_connection import PasqalCloudConnection
 from pulser import AnalogDevice, DigitalAnalogDevice, Register, Sequence
 from pulser.backend import BitStrings, EmulationConfig
 from pulser.backend.remote import JobParams
-from pasqal_cloud.backends import RemoteMPSBackend
-from pasqal_cloud.pasqal_cloud_connection import PasqalCloudConnection
 
 from tests.test_doubles.authentication import FakeTokenProvider
 

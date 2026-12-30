@@ -6,7 +6,6 @@ from uuid import UUID, uuid4
 import pytest
 import requests
 import requests_mock
-from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 from pasqal_cloud import Workload
 from pasqal_cloud.errors import (
     WorkloadCancellingError,
@@ -15,6 +14,7 @@ from pasqal_cloud.errors import (
     WorkloadResultsConnectionError,
     WorkloadResultsDecodeError,
 )
+from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 
 from tests.test_doubles.authentication import FakeAuth0AuthenticationSuccess
 from tests.utils import mock_500_http_error_response

@@ -16,7 +16,6 @@ from pasqal_cloud import (
     PaginationParams,
     RebatchFilters,
 )
-from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 from pasqal_cloud.batch import Batch as BatchModel
 from pasqal_cloud.device import (
     BaseConfig,
@@ -38,6 +37,7 @@ from pasqal_cloud.errors import (
     OnlyCompleteOrOpenCanBeSet,
     RebatchError,
 )
+from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 from pasqal_cloud.utils.constants import BatchStatus, JobStatus
 from pasqal_cloud.utils.filters import BatchFilters
 
@@ -1421,9 +1421,8 @@ class TestBatch:
 
         assert self.sdk.get_batch_status(self.batch_id) == BatchStatus[status_name]
 
-    def test_get_batch_status_wraps_http_error(
-        self, mock_request_exception: requests_mock.mocker.Mocker
-    ):
+    @pytest.mark.usefixtures("mock_request_exception")
+    def test_get_batch_status_wraps_http_error(self):
         with pytest.raises(BatchFetchingError):
             self.sdk.get_batch_status(self.batch_id)
 

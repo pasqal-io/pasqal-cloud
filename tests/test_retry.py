@@ -3,7 +3,6 @@ from unittest.mock import patch
 import pytest
 import requests
 import requests_mock
-
 from pasqal_cloud.utils.retry import retry_http_error
 
 
