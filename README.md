@@ -25,31 +25,39 @@ use pip:
 pip install pasqal-cloud
 ```
 
-If you wish to **install the development version of the pasqal-cloud and from source** instead, do the
-following from within
-this repository after cloning it:
+### Development
+
+This project uses [`uv`](https://docs.astral.sh/uv/) (0.13.6 or higher) to manage dependencies and environments.
+After cloning this repository, install the package in editable mode with its development requirements:
 
 ```bash
-pip install -e pasqal-cloud --config-settings editable_mode=compat
+uv sync
 ```
 
-Bear in mind that this installation will track the contents of your local
-pasqal-cloud repository folder, so if you check out a different branch,
-your installation will change accordingly.
-
-### Development Requirements (Optional)
-
-To run the tutorials or the test suite locally, run the following to install the development requirements:
+Run the test suite and the type checker:
 
 ```bash
-pip install -e "pasqal-cloud[dev]" --config-settings editable_mode=compat
+uv run pytest
+uv run mypy
 ```
 
-We use pre-commit hooks to enforce some code linting, you can install pre-commit with Python pip:
+We use pre-commit hooks to enforce some code linting, install them with:
 
 ```bash
-python3 -m pip install pre-commit
-pre-commit install
+uv run pre-commit install
+```
+
+### Releasing
+
+The version is computed from the git tags. Every merge to `main` publishes a development version to TestPyPI.
+To release a new version:
+
+1. In a pull request, rename the `Next release` section of `CHANGELOG.md` to the new version, e.g. `[1.2.3]`.
+2. Once merged, tag the commit on `main` to publish to PyPI and create the GitHub release:
+
+```bash
+git tag 1.2.3
+git push origin 1.2.3
 ```
 
 ## Basic usage

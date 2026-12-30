@@ -1,3 +1,55 @@
+[project]
+name = "pasqal-cloud"
+dynamic = ["version"]
+description = "Software development kit for Pasqal cloud platform."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+maintainers = [{ name = "Pasqal Cloud Services", email = "pcs@pasqal.io" }]
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "requests>=2.25.1, <3.0.0",
+    "pyjwt[crypto]>=2.5.0, <3.0.0",
+    "pydantic >= 2.6.0, <3.0.0",
+    "pulser-core >= 1.8",
+    "tenacity >= 9.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/pasqal-io/pasqal-cloud"
+
+[project.scripts]
+pasqal-cloud = "pasqal_cloud.cli:main"
+
 [build-system]
-requires = ["setuptools>=42", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27", "hatch-vcs>=0.4"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+root = ".."
+local_scheme = "no-local-version"
+
+# Runs hatch_build.py
+[tool.hatch.build.hooks.custom]
+
+[tool.hatch.build]
+# Generated and git-ignored, so it has to be included explicitly
+artifacts = ["pasqal_cloud/_version.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/pasqal_cloud"]
+
+[tool.uv]
+# The version comes from git: rebuild when the commit or the tags change
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "hatch_build.py" },
+    { git = { commit = true, tags = true } },
+]
