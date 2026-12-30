@@ -1,7 +1,8 @@
 import gzip
 import json
 import os
-from typing import Any, Dict, Generator, Optional
+from collections.abc import Generator
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -70,7 +71,7 @@ def mock_service_response(request, service_name: str):
         return result
 
 
-def mock_s3_presigned_url_response(request: Request) -> Dict[str, Any]:
+def mock_s3_presigned_url_response(request: Request) -> dict[str, Any]:
     """
     Mock the response of a presigned URL and return expected results
 
@@ -78,7 +79,7 @@ def mock_s3_presigned_url_response(request: Request) -> Dict[str, Any]:
         request (Request): The incoming HTTP request
 
     Returns:
-        Dict[str, Any]: The parsed JSON content from the results file
+        dict[str, Any]: The parsed JSON content from the results file
     """
     resource_id = request.url.split("/")[-1]
     results_path = os.path.join(
@@ -90,12 +91,12 @@ def mock_s3_presigned_url_response(request: Request) -> Dict[str, Any]:
         return json.load(json_file)
 
 
-def mock_result_link_response() -> Dict[str, str]:
+def mock_result_link_response() -> dict[str, str]:
     """This mocks the response from the s3 result link."""
     return {"some": "result"}
 
 
-def mock_response(request, _) -> Dict[str, Any]:
+def mock_response(request, _) -> dict[str, Any]:
     """This acts as a Router to Mock the requests we make with custom behaviors.
 
     A linter might suggest 'context' is unused, but is required for some
@@ -122,7 +123,7 @@ def _skip_gzip_request_body():
 
 @pytest.fixture(scope="session")
 @requests_mock.Mocker(kw="mock")
-def request_mock(mock=None) -> Optional[Any]:
+def request_mock(mock=None) -> Any | None:
     # Configure requests to use the local JSON files a response
     mock.register_uri(
         requests_mock.ANY,
@@ -135,7 +136,7 @@ def request_mock(mock=None) -> Optional[Any]:
 
 @pytest.fixture(scope="session")
 @requests_mock.Mocker(kw="mock")
-def request_mock_exception(mock=None) -> Optional[Any]:
+def request_mock_exception(mock=None) -> Any | None:
     mock.register_uri(
         requests_mock.ANY,
         requests_mock.ANY,
@@ -145,7 +146,7 @@ def request_mock_exception(mock=None) -> Optional[Any]:
 
 
 @pytest.fixture(scope="session")
-def batch_creation_error_data() -> Dict[str, Any]:
+def batch_creation_error_data() -> dict[str, Any]:
     return {
         "status": "fail",
         "message": "Unprocessable Entity",
@@ -208,7 +209,7 @@ def workload(pasqal_client_mock):
 
 
 @pytest.fixture
-def batch_data_fixture() -> Dict[str, Any]:
+def batch_data_fixture() -> dict[str, Any]:
     return {
         "complete": False,
         "open": True,
@@ -228,7 +229,7 @@ def batch_data_fixture() -> Dict[str, Any]:
 
 
 @pytest.fixture
-def batch(batch_data_fixture: Dict[str, Any], pasqal_client_mock) -> Batch:
+def batch(batch_data_fixture: dict[str, Any], pasqal_client_mock) -> Batch:
     return Batch(**batch_data_fixture, _client=pasqal_client_mock)
 
 

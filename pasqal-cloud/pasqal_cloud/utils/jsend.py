@@ -12,19 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from sys import version_info
-from typing import Any, Dict, List, Optional
-
-if version_info[:2] >= (3, 8):
-    from typing import TypedDict
-else:
-    from typing_extensions import TypedDict
+from typing import Any, TypedDict
 
 
 class JobResult(TypedDict):
-    raw: List[str]
-    counter: Dict[str, Any]
-    serialised_results: Optional[str]
+    raw: list[str]
+    counter: dict[str, Any]
+    serialised_results: str | None
 
 
 class PaginationType(TypedDict):
@@ -38,4 +32,4 @@ class JSendPayload(TypedDict):
     code: int
     message: str
     data: Any
-    pagination: Optional[PaginationType]
+    pagination: PaginationType | None

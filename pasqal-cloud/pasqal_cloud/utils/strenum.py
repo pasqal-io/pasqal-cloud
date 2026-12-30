@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import List
 
 
 class StrEnum(str, Enum):
@@ -9,5 +8,5 @@ class StrEnum(str, Enum):
         return ret
 
     @classmethod
-    def list(cls) -> List[str]:
+    def list(cls) -> list[str]:
         return [c.value for c in cls]

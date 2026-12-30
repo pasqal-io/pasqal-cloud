@@ -1,6 +1,6 @@
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Type, Union
+from typing import Any
 from uuid import UUID
 from warnings import simplefilter, warn
 
@@ -94,16 +94,16 @@ class PasqalCloudClient:
 
     def __init__(
         self,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
-        token_provider: Optional[TokenProvider] = None,
-        endpoints: Optional[Endpoints] = None,
-        auth0: Optional[Auth0Conf] = None,
-        webhook: Optional[str] = None,
-        project_id: Optional[str] = None,
-        client_class: Type[HTTPClient] = HTTPClient,
-        region: Optional[Region] = None,
-        auth_config: Optional[TokenProviderConf] = None,
+        username: str | None = None,
+        password: str | None = None,
+        token_provider: TokenProvider | None = None,
+        endpoints: Endpoints | None = None,
+        auth0: Auth0Conf | None = None,
+        webhook: str | None = None,
+        project_id: str | None = None,
+        client_class: type[HTTPClient] = HTTPClient,
+        region: Region | None = None,
+        auth_config: TokenProviderConf | None = None,
     ):
         """
         This class provides helper methods to call the Pasqal Cloud endpoints.
@@ -152,15 +152,15 @@ class PasqalCloudClient:
             auth_config=auth_config,
         )
 
-        self.batches: Dict[str, Batch] = {}
-        self.workloads: Dict[str, Workload] = {}
+        self.batches: dict[str, Batch] = {}
+        self.workloads: dict[str, Workload] = {}
         self.webhook = webhook
 
-    def user_token(self) -> Union[str, None]:
+    def user_token(self) -> str | None:
         return self._client.user_token()
 
     @property
-    def project_id(self) -> Union[str, None]:
+    def project_id(self) -> str | None:
         return self._client._project_id
 
     @project_id.setter
@@ -170,13 +170,13 @@ class PasqalCloudClient:
     def _get_batch(
         self,
         id: str,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         try:
             return self._client.get_batch(id)
         except HTTPError as e:
             raise BatchFetchingError(e) from e
 
-    def _get_batch_status(self, id: str) -> Dict[str, Any]:
+    def _get_batch_status(self, id: str) -> dict[str, Any]:
         try:
             return self._client.get_batch_status(id)
         except HTTPError as e:
@@ -205,9 +205,9 @@ class PasqalCloudClient:
 
     def _validate_device_type(
         self,
-        emulator: Optional[EmulatorType],
-        device_type: Optional[str],
-    ) -> Optional[str]:
+        emulator: EmulatorType | None,
+        device_type: str | None,
+    ) -> str | None:
         if emulator is not None and device_type is not None:
             raise InvalidDeviceTypeSet
         if emulator is not None:
@@ -220,7 +220,7 @@ class PasqalCloudClient:
             return DeviceTypeName(str(emulator))
         return device_type
 
-    def _validate_device_type_choice(self, device_type: Optional[str]) -> None:
+    def _validate_device_type_choice(self, device_type: str | None) -> None:
         if not device_type:
             return
 
@@ -234,8 +234,8 @@ class PasqalCloudClient:
 
     def _validate_open(
         self,
-        complete: Optional[bool],
-        open: Optional[bool],
+        complete: bool | None,
+        open: bool | None,
     ) -> bool:
         if complete is not None and open is not None:
             raise OnlyCompleteOrOpenCanBeSet
@@ -253,8 +253,8 @@ class PasqalCloudClient:
 
     def _validate_required_sequences(
         self,
-        jobs: List[CreateJob],
-        batch_serialized_sequence: Optional[str] = None,
+        jobs: list[CreateJob],
+        batch_serialized_sequence: str | None = None,
     ) -> None:
         # batch has its own sequence: no need for jobs to define their own
         if batch_serialized_sequence is not None:
@@ -276,7 +276,7 @@ class PasqalCloudClient:
 
     def _validate_jobs_variables(
         self,
-        jobs: List[CreateJob],
+        jobs: list[CreateJob],
     ) -> None:
         if any(
             job.get("serialized_sequence") is not None and job.get("variables")
@@ -287,8 +287,8 @@ class PasqalCloudClient:
     def _warn_if_batch_sequence_unused(
         self,
         open: bool,
-        jobs: List[CreateJob],
-        batch_serialized_sequence: Optional[str] = None,
+        jobs: list[CreateJob],
+        batch_serialized_sequence: str | None = None,
     ) -> None:
         if open:
             return
@@ -303,17 +303,17 @@ class PasqalCloudClient:
 
     def create_batch(
         self,
-        serialized_sequence: Optional[str],
-        jobs: List[CreateJob],
-        complete: Optional[bool] = None,
-        open: Optional[bool] = None,
-        emulator: Optional[EmulatorType] = None,
-        device_type: Optional[str] = None,
-        configuration: Optional[BaseConfig] = None,
-        backend_configuration: Optional[str] = None,
+        serialized_sequence: str | None,
+        jobs: list[CreateJob],
+        complete: bool | None = None,
+        open: bool | None = None,
+        emulator: EmulatorType | None = None,
+        device_type: str | None = None,
+        configuration: BaseConfig | None = None,
+        backend_configuration: str | None = None,
         wait: bool = False,
         fetch_results: bool = False,
-        tags: Optional[list[str]] = None,
+        tags: list[str] | None = None,
     ) -> Batch:
         """Create a new batch and send it to the API.
 
@@ -426,8 +426,8 @@ class PasqalCloudClient:
 
     def get_batches(
         self,
-        filters: Optional[BatchFilters] = None,
-        pagination_params: Optional[PaginationParams] = None,
+        filters: BatchFilters | None = None,
+        pagination_params: PaginationParams | None = None,
     ) -> PaginatedResponse:
         """
         Retrieve a list of batches matching filters using a pagination system.
@@ -508,7 +508,7 @@ class PasqalCloudClient:
             raise BatchCancellingError(e) from e
         return Batch(**batch_rsp, _client=self._client)
 
-    def cancel_batches(self, batch_ids: List[str]) -> BatchCancellationResponse:
+    def cancel_batches(self, batch_ids: list[str]) -> BatchCancellationResponse:
         """
         Cancel a group of batches by their ids.
 
@@ -540,8 +540,8 @@ class PasqalCloudClient:
 
     def rebatch(
         self,
-        id: Union[UUID, str],
-        filters: Optional[RebatchFilters] = None,
+        id: UUID | str,
+        filters: RebatchFilters | None = None,
     ) -> Batch:
         """
         Retry a group of jobs matching filters in a new batch.
@@ -576,8 +576,8 @@ class PasqalCloudClient:
 
     def get_jobs(
         self,
-        filters: Optional[JobFilters] = None,
-        pagination_params: Optional[PaginationParams] = None,
+        filters: JobFilters | None = None,
+        pagination_params: PaginationParams | None = None,
     ) -> PaginatedResponse:
         """
         Retrieve a list of jobs matching filters using a pagination system.
@@ -644,13 +644,13 @@ class PasqalCloudClient:
             results=[Job(**job, _client=self._client) for job in jobs],
         )
 
-    def _get_job(self, id: str) -> Dict[str, Any]:
+    def _get_job(self, id: str) -> dict[str, Any]:
         try:
             return self._client.get_job(id)
         except HTTPError as e:
             raise JobFetchingError(e) from e
 
-    def _get_job_status(self, id: str) -> Dict[str, Any]:
+    def _get_job_status(self, id: str) -> dict[str, Any]:
         try:
             return self._client.get_job_status(id)
         except HTTPError as e:
@@ -696,7 +696,7 @@ class PasqalCloudClient:
         return Job(**job_rsp, _client=self._client)
 
     def add_jobs(
-        self, batch_id: str, jobs: List[CreateJob], wait: bool = False
+        self, batch_id: str, jobs: list[CreateJob], wait: bool = False
     ) -> Batch:
         """
         Add jobs to an already existing batch.
@@ -774,8 +774,8 @@ class PasqalCloudClient:
 
     def cancel_jobs(
         self,
-        batch_id: Union[UUID, str],
-        filters: Optional[CancelJobFilters] = None,
+        batch_id: UUID | str,
+        filters: CancelJobFilters | None = None,
     ) -> JobCancellationResponse:
         """
         Cancel a group of jobs matching the filters in a selected batch.
@@ -813,15 +813,15 @@ class PasqalCloudClient:
             errors=response["errors"],
         )
 
-    def _get_workload(self, id: str) -> Dict[str, Any]:
+    def _get_workload(self, id: str) -> dict[str, Any]:
         try:
             return self._client.get_workload(id)
         except HTTPError as e:
             raise WorkloadFetchingError(e) from e
 
     def wait_for_workload(
-        self, id: str, workload_rsp: Dict[str, Any]
-    ) -> Dict[str, Any]:
+        self, id: str, workload_rsp: dict[str, Any]
+    ) -> dict[str, Any]:
         while workload_rsp["status"] in ["PENDING", "RUNNING"]:
             time.sleep(RESULT_POLLING_INTERVAL)
             workload_rsp = self._get_workload(id)
@@ -831,7 +831,7 @@ class PasqalCloudClient:
         self,
         workload_type: str,
         backend: str,
-        config: Dict[str, Any],
+        config: dict[str, Any],
         wait: bool = False,
     ) -> Workload:
         """Create a workload to be scheduled for execution.
@@ -901,7 +901,7 @@ class PasqalCloudClient:
             raise WorkloadCancellingError(e) from e
         return Workload(**workload_rsp, _client=self._client)
 
-    def get_device_specs_dict(self) -> Dict[str, str]:
+    def get_device_specs_dict(self) -> dict[str, str]:
         """Retrieve the list of available device specifications.
 
         Returns:

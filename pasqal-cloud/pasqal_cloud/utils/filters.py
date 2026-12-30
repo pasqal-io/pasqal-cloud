@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_serializer, field_validator
@@ -12,9 +12,9 @@ class BaseFilters(BaseModel):
     Base class used by filters for shared fields.
     """
 
-    id: Optional[Union[List[Union[UUID, str]], Union[UUID, str]]] = None
-    start_date: Optional[datetime] = None
-    end_date: Optional[datetime] = None
+    id: list[UUID | str] | UUID | str | None = None
+    start_date: datetime | None = None
+    end_date: datetime | None = None
 
     @staticmethod
     def convert_to_list(value: Any) -> Any:
@@ -43,8 +43,8 @@ class BaseJobFilters(BaseFilters):
     Base class used by Job related filters for shared fields.
     """
 
-    min_runs: Optional[int] = None
-    max_runs: Optional[int] = None
+    min_runs: int | None = None
+    max_runs: int | None = None
 
 
 class RebatchFilters(BaseJobFilters):
@@ -69,22 +69,22 @@ class RebatchFilters(BaseJobFilters):
         end_date: Jobs created at or before this datetime.
     """
 
-    status: Optional[Union[List[JobStatus], JobStatus]] = None
+    status: list[JobStatus] | JobStatus | None = None
 
     @field_validator("id", "status", mode="before")
     @classmethod
-    def single_item_to_list_validator(cls, values: Dict[str, Any]) -> Any:
+    def single_item_to_list_validator(cls, values: dict[str, Any]) -> Any:
         return cls.convert_to_list(values)
 
     @field_validator("id", mode="after")
     @classmethod
-    def str_to_uuid_validator(cls, values: Dict[str, Any]) -> Dict[str, UUID]:
+    def str_to_uuid_validator(cls, values: dict[str, Any]) -> dict[str, UUID]:
         for item in values:
             cls.convert_str_to_uuid(item)
         return values
 
     @field_serializer("status", check_fields=False)
-    def status_enum_to_string(self, job_statuses: List[JobStatus]) -> List[str]:
+    def status_enum_to_string(self, job_statuses: list[JobStatus]) -> list[str]:
         return [job_status.value for job_status in job_statuses]
 
 
@@ -111,12 +111,12 @@ class CancelJobFilters(BaseJobFilters):
 
     @field_validator("id", mode="before")
     @classmethod
-    def single_item_to_list_validator(cls, values: Dict[str, Any]) -> Any:
+    def single_item_to_list_validator(cls, values: dict[str, Any]) -> Any:
         return cls.convert_to_list(values)
 
     @field_validator("id", mode="after")
     @classmethod
-    def str_to_uuid_validator(cls, values: Dict[str, Any]) -> Dict[str, UUID]:
+    def str_to_uuid_validator(cls, values: dict[str, Any]) -> dict[str, UUID]:
         for item in values:
             cls.convert_str_to_uuid(item)
         return values
@@ -148,26 +148,26 @@ class JobFilters(BaseJobFilters):
         end_date: Jobs created at or before this datetime.
     """
 
-    project_id: Optional[Union[List[Union[UUID, str]], Union[UUID, str]]] = None
-    user_id: Optional[Union[List[str], str]] = None
-    batch_id: Optional[Union[List[Union[UUID, str]], Union[UUID, str]]] = None
-    status: Optional[Union[List[JobStatus], JobStatus]] = None
-    errors: Optional[bool] = None
+    project_id: list[UUID | str] | UUID | str | None = None
+    user_id: list[str] | str | None = None
+    batch_id: list[UUID | str] | UUID | str | None = None
+    status: list[JobStatus] | JobStatus | None = None
+    errors: bool | None = None
 
     @field_validator("id", "project_id", "user_id", "batch_id", "status", mode="before")
     @classmethod
-    def single_item_to_list_validator(cls, values: Dict[str, Any]) -> Any:
+    def single_item_to_list_validator(cls, values: dict[str, Any]) -> Any:
         return cls.convert_to_list(values)
 
     @field_validator("id", "project_id", "batch_id", mode="after")
     @classmethod
-    def str_to_uuid_validator(cls, values: Dict[str, Any]) -> Dict[str, UUID]:
+    def str_to_uuid_validator(cls, values: dict[str, Any]) -> dict[str, UUID]:
         for item in values:
             cls.convert_str_to_uuid(item)
         return values
 
     @field_serializer("status", check_fields=False)
-    def status_enum_to_string(self, job_statuses: List[JobStatus]) -> List[str]:
+    def status_enum_to_string(self, job_statuses: list[JobStatus]) -> list[str]:
         return [job_status.value for job_status in job_statuses]
 
 
@@ -197,13 +197,13 @@ class BatchFilters(BaseFilters):
         tag: Filter by a specific tag.
     """
 
-    project_id: Optional[Union[List[Union[UUID, str]], Union[UUID, str]]] = None
-    user_id: Optional[Union[List[str], str]] = None
-    device_type: Optional[Union[List[str], str]] = None
-    status: Optional[Union[List[BatchStatus], BatchStatus]] = None
-    open: Optional[bool] = None
-    queue_priority: Optional[Union[List[QueuePriority], QueuePriority]] = None
-    tag: Optional[str] = None
+    project_id: list[UUID | str] | UUID | str | None = None
+    user_id: list[str] | str | None = None
+    device_type: list[str] | str | None = None
+    status: list[BatchStatus] | BatchStatus | None = None
+    open: bool | None = None
+    queue_priority: list[QueuePriority] | QueuePriority | None = None
+    tag: str | None = None
 
     @field_validator(
         "id",
@@ -215,7 +215,7 @@ class BatchFilters(BaseFilters):
         mode="before",
     )
     @classmethod
-    def single_item_to_list_validator(cls, values: Dict[str, Any]) -> Any:
+    def single_item_to_list_validator(cls, values: dict[str, Any]) -> Any:
         return cls.convert_to_list(values)
 
     @field_validator(
@@ -224,19 +224,19 @@ class BatchFilters(BaseFilters):
         mode="after",
     )
     @classmethod
-    def str_to_uuid_validator(cls, values: Dict[str, Any]) -> Dict[str, UUID]:
+    def str_to_uuid_validator(cls, values: dict[str, Any]) -> dict[str, UUID]:
         for item in values:
             cls.convert_str_to_uuid(item)
         return values
 
     @field_serializer("status", check_fields=False)
-    def status_enum_to_string(self, batch_statuses: List[BatchStatus]) -> List[str]:
+    def status_enum_to_string(self, batch_statuses: list[BatchStatus]) -> list[str]:
         return [batch_status.value for batch_status in batch_statuses]
 
     @field_serializer("queue_priority", check_fields=False)
     def queue_priority_enum_to_string(
-        self, queue_priorities: List[QueuePriority]
-    ) -> List[str]:
+        self, queue_priorities: list[QueuePriority]
+    ) -> list[str]:
         return [queue_priority.value for queue_priority in queue_priorities]
 
 

@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, TypedDict, Union
+from typing import Any, TypedDict
 
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 from requests import HTTPError
@@ -43,13 +43,13 @@ class Job(BaseModel):
     _client: HTTPClient = PrivateAttr()
     created_at: str
     updated_at: str
-    errors: Optional[List[str]] = None
-    start_timestamp: Optional[str] = None
-    end_timestamp: Optional[str] = None
-    _full_result: Optional[JobResult] = PrivateAttr(default=None)
-    variables: Optional[Dict[str, Any]] = None
-    parent_id: Optional[str] = None
-    _sequence: Optional[str] = PrivateAttr(default=None)
+    errors: list[str] | None = None
+    start_timestamp: str | None = None
+    end_timestamp: str | None = None
+    _full_result: JobResult | None = PrivateAttr(default=None)
+    variables: dict[str, Any] | None = None
+    parent_id: str | None = None
+    _sequence: str | None = PrivateAttr(default=None)
     _sequence_fetched: bool = PrivateAttr(default=False)
 
     model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
@@ -65,7 +65,7 @@ class Job(BaseModel):
         self._client = data["_client"]
 
     @property
-    def sequence(self) -> Optional[str]:
+    def sequence(self) -> str | None:
         if not self._sequence_fetched:
             job_response = self._client.get_job(self.id)
             self._sequence = job_response["sequence"]
@@ -74,19 +74,19 @@ class Job(BaseModel):
         return self._sequence
 
     @property
-    def full_result(self) -> Optional[JobResult]:
+    def full_result(self) -> JobResult | None:
         if self._full_result is None:
             self._full_result = self._client.get_job_results(self.id)
         return self._full_result
 
     @property
-    def result(self) -> Optional[Dict[str, Any]]:
+    def result(self) -> dict[str, Any] | None:
         counter_result = None
         if self.full_result:
             counter_result = self.full_result["counter"]
         return counter_result
 
-    def cancel(self) -> Dict[str, Any]:
+    def cancel(self) -> dict[str, Any]:
         """Cancel the current job on the PCS."""
         try:
             job_rsp = self._client.cancel_job(self.id)
@@ -98,13 +98,13 @@ class Job(BaseModel):
 
 class CreateJob(TypedDict, total=False):
     runs: int | None
-    variables: Union[Dict[str, Any], None]
-    serialized_sequence: Optional[str]
+    variables: dict[str, Any] | None
+    serialized_sequence: str | None
 
 
 def create_jobs_to_api_payload(
-    jobs: List["CreateJob"],
-) -> List[Dict[str, Any]]:
+    jobs: list["CreateJob"],
+) -> list[dict[str, Any]]:
     """Convert CreateJob dicts to API payload format.
 
     Renames the 'serialized_sequence' key to 'sequence' as expected by the API.

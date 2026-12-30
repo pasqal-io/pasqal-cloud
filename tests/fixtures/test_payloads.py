@@ -1,7 +1,7 @@
-from typing import Any, Dict
+from typing import Any
 
 
-def successful_batch_payload_response() -> Dict[str, Any]:
+def successful_batch_payload_response() -> dict[str, Any]:
     return {
         "code": 200,
         "data": {

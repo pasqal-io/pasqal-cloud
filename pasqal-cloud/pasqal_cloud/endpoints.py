@@ -13,14 +13,7 @@
 # limitations under the License.
 import warnings
 from dataclasses import dataclass
-from sys import version_info
-from typing import Any, get_args, Literal, Optional
-
-if version_info[:2] >= (3, 8):
-    from typing import Final
-else:
-    from typing_extensions import Final  # type: ignore[assignment]
-
+from typing import Any, Final, get_args, Literal
 
 Region = Literal["fr", "sa"]
 REGIONS: tuple[Region, ...] = get_args(Region)
@@ -62,7 +55,7 @@ class Endpoints:
     account: str = ACCOUNT_API_URL
 
     @classmethod
-    def from_region(cls, region: Optional[Region]) -> "Endpoints":
+    def from_region(cls, region: Region | None) -> "Endpoints":
         warnings.warn(
             "Endpoints.from_region() is deprecated and will be removed in the next"
             " major version: the SDK selects the endpoints from the region.",
@@ -125,7 +118,7 @@ class TokenProviderConf:
     public_client_id: str
     audience: str
     # Only sent when set: the standard password grant has no realm.
-    realm: Optional[str]
+    realm: str | None
     grant_type: str
 
     @classmethod
@@ -154,7 +147,7 @@ class TokenProviderConf:
         )
 
     @classmethod
-    def from_region(cls, region: Optional[Region]) -> "TokenProviderConf":
+    def from_region(cls, region: Region | None) -> "TokenProviderConf":
         warnings.warn(
             "TokenProviderConf.from_region() is deprecated and will be removed in"
             " the next major version: the SDK selects the auth configuration from"

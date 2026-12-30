@@ -16,8 +16,9 @@ from __future__ import annotations
 import gzip
 import json
 import warnings
+from collections.abc import Mapping, Sequence
 from getpass import getpass
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 from uuid import UUID
 
 import requests
@@ -65,13 +66,13 @@ class HTTPClient:
     def __init__(
         self,
         project_id: str | None = None,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
-        token_provider: Optional[TokenProvider] = None,
-        endpoints: Optional[Endpoints] = None,
-        auth0: Optional[Auth0Conf] = None,
-        auth_config: Optional[TokenProviderConf] = None,
-        region: Optional[Region] = None,
+        username: str | None = None,
+        password: str | None = None,
+        token_provider: TokenProvider | None = None,
+        endpoints: Endpoints | None = None,
+        auth0: Auth0Conf | None = None,
+        auth_config: TokenProviderConf | None = None,
+        region: Region | None = None,
     ):
         self._warn_deprecated_args(
             endpoints=endpoints, auth0=auth0, auth_config=auth_config
@@ -122,7 +123,7 @@ class HTTPClient:
             # profile: share it so the token comes from the connection's region.
             token_provider.profile = self.profile
 
-        self.authenticator: Optional[HTTPBearerAuthenticator] = None
+        self.authenticator: HTTPBearerAuthenticator | None = None
         if token_provider:
             self.authenticator = HTTPBearerAuthenticator(token_provider)
 
@@ -130,7 +131,7 @@ class HTTPClient:
         self.session.verify = not skip_ssl_verify()
         self.allow_gzip_request_body = not skip_gzip_request_body()
 
-    def _get_api_urls(self) -> Dict[str, str]:
+    def _get_api_urls(self) -> dict[str, str]:
         """Return a dictionary mapping API endpoint names to their URLs."""
         return {
             # Batch endpoints
@@ -193,7 +194,7 @@ class HTTPClient:
     def unknown_endpoint_message(self) -> str:
         return "Unknown endpoint: {endpoint}"
 
-    def user_token(self) -> Union[str, None]:
+    def user_token(self) -> str | None:
         return (
             self.authenticator.token_provider.get_token()  # type: ignore[attr-defined]
             if self.authenticator
@@ -224,7 +225,7 @@ class HTTPClient:
                 )
 
     @staticmethod
-    def _region_profile(region: Optional[Region]) -> Optional[str]:
+    def _region_profile(region: Region | None) -> str | None:
         """The built-in `<region>` profile, which wins over the active
         one. Without a region, the active profile is used."""
         if region is None:
@@ -236,7 +237,7 @@ class HTTPClient:
 
     @staticmethod
     def _make_endpoints(
-        endpoints: Optional[Endpoints], profile: PasqalCloudProfile
+        endpoints: Endpoints | None, profile: PasqalCloudProfile
     ) -> Endpoints:
         if endpoints is None:
             profile_config = profile.config
@@ -254,7 +255,7 @@ class HTTPClient:
             raise TypeError("token_provider must be an instance of TokenProvider.")
 
     def _credential_login(
-        self, username: str, password: Optional[str], config: TokenProviderConf
+        self, username: str, password: str | None, config: TokenProviderConf
     ) -> TokenProvider:
         if not password:
             password = getpass("Enter your password:")
@@ -277,10 +278,10 @@ class HTTPClient:
         self,
         method: str,
         url: str,
-        payload: Optional[Union[Mapping, Sequence[Mapping], Sequence[str]]] = None,
-        params: Optional[Mapping[str, Any]] = None,
+        payload: Mapping | Sequence[Mapping] | Sequence[str] | None = None,
+        params: Mapping[str, Any] | None = None,
         gziped: bool = False,
-        timeout: Union[float, Tuple[float, Optional[float]]] = HTTP_TIMEOUT,
+        timeout: float | tuple[float, float | None] = HTTP_TIMEOUT,
         idempotent: bool = True,
     ) -> JSendPayload:
         if self.authenticator is None:
@@ -316,7 +317,7 @@ class HTTPClient:
                 retry_status_code={408, 425, 429, 500, 502, 504},
             )(self._request_with_status_check)
 
-        payload_args: Dict[str, Any]
+        payload_args: dict[str, Any]
         if self.allow_gzip_request_body and gziped:
             headers.update({"Content-Encoding": "gzip"})
             payload_args = {
@@ -341,9 +342,9 @@ class HTTPClient:
         self,
         method: str,
         url: str,
-        payload: Optional[Union[Mapping, Sequence[Mapping]]] = None,
-        params: Optional[Dict[str, Any]] = None,
-    ) -> List[Dict[str, Any]]:
+        payload: Mapping | Sequence[Mapping] | None = None,
+        params: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
         """
         Request all pages of a paginated endpoint and return a list of all items from
         the requested pages
@@ -363,7 +364,7 @@ class HTTPClient:
         first_page_response = self._authenticated_request(
             method=method, url=url, payload=payload, params=params
         )
-        all_items: List[Dict] = first_page_response["data"]
+        all_items: list[dict] = first_page_response["data"]
         pagination_data = first_page_response.get("pagination")
 
         if not pagination_data:
@@ -389,9 +390,9 @@ class HTTPClient:
             end = pagination_data["end"]
         return all_items
 
-    def send_batch(self, batch_data: Dict[str, Any]) -> Dict[str, Any]:
+    def send_batch(self, batch_data: dict[str, Any]) -> dict[str, Any]:
         batch_data.update({"project_id": self.project_id})
-        response: Dict[str, Any] = self._authenticated_request(
+        response: dict[str, Any] = self._authenticated_request(
             "POST",
             self._get_url("send_batch"),
             batch_data,
@@ -401,19 +402,19 @@ class HTTPClient:
         )["data"]
         return response
 
-    def get_batch(self, batch_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def get_batch(self, batch_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "GET", self._get_url("get_batch", batch_id=batch_id)
         )["data"]
         return response
 
-    def get_batch_status(self, batch_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def get_batch_status(self, batch_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "GET", self._get_url("get_batch_status", batch_id=batch_id)
         )["data"]
         return response
 
-    def get_batch_jobs(self, batch_id: str) -> list[Dict[str, Any]]:
+    def get_batch_jobs(self, batch_id: str) -> list[dict[str, Any]]:
         return self._request_all_pages(
             "GET",
             self._get_url("get_jobs"),
@@ -438,7 +439,7 @@ class HTTPClient:
             **data,
         )
 
-    def get_job_results(self, job_id: str) -> Optional[JobResult]:
+    def get_job_results(self, job_id: str) -> JobResult | None:
         """Download a job result using the link returned by the core API.
 
         This function requests a result link for a specific job ID from the core API,
@@ -451,30 +452,28 @@ class HTTPClient:
             return self._download_results(results_link)
         return None
 
-    def close_batch(self, batch_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def close_batch(self, batch_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH", self._get_url("close_batch", batch_id=batch_id)
         )["data"]
         return response
 
-    def cancel_batch(self, batch_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def cancel_batch(self, batch_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH", self._get_url("cancel_batch", batch_id=batch_id)
         )["data"]
         return response
 
-    def cancel_batches(self, batch_ids: List[str]) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def cancel_batches(self, batch_ids: list[str]) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH",
             self._get_url("cancel_batches"),
             payload={"batch_ids": batch_ids},
         )["data"]
         return response
 
-    def rebatch(
-        self, batch_id: Union[UUID, str], filters: RebatchFilters
-    ) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def rebatch(self, batch_id: UUID | str, filters: RebatchFilters) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "POST",
             self._get_url("rebatch", batch_id=batch_id),
             params=filters.model_dump(exclude_unset=True),
@@ -509,8 +508,8 @@ class HTTPClient:
 
     def add_jobs(
         self, batch_id: str, jobs_data: Sequence[Mapping[str, Any]]
-    ) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    ) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "POST",
             self._get_url("add_jobs", batch_id=batch_id),
             jobs_data,
@@ -520,60 +519,60 @@ class HTTPClient:
         )["data"]
         return response
 
-    def get_job(self, job_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def get_job(self, job_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "GET", self._get_url("get_job", job_id=job_id)
         )["data"]
         return response
 
-    def get_job_status(self, job_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def get_job_status(self, job_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "GET", self._get_url("get_job_status", job_id=job_id)
         )["data"]
         return response
 
-    def cancel_job(self, job_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def cancel_job(self, job_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH", self._get_url("cancel_job", job_id=job_id)
         )["data"]
         return response
 
     def cancel_jobs(
-        self, batch_id: Union[UUID, str], filters: CancelJobFilters
-    ) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+        self, batch_id: UUID | str, filters: CancelJobFilters
+    ) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH",
             self._get_url("cancel_jobs", batch_id=batch_id),
             params=filters.model_dump(exclude_unset=True),
         )["data"]
         return response
 
-    def send_workload(self, workload_data: Dict[str, Any]) -> Dict[str, Any]:
+    def send_workload(self, workload_data: dict[str, Any]) -> dict[str, Any]:
         workload_data.update({"project_id": self.project_id})
-        response: Dict[str, Any] = self._authenticated_request(
+        response: dict[str, Any] = self._authenticated_request(
             "POST",
             self._get_url("send_workload"),
             workload_data,
         )["data"]
         return response
 
-    def get_workload(self, workload_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def get_workload(self, workload_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "GET", self._get_url("get_workload", workload_id=workload_id)
         )["data"]
         return response
 
-    def cancel_workload(self, workload_id: str) -> Dict[str, Any]:
-        response: Dict[str, Any] = self._authenticated_request(
+    def cancel_workload(self, workload_id: str) -> dict[str, Any]:
+        response: dict[str, Any] = self._authenticated_request(
             "PUT", self._get_url("cancel_workload", workload_id=workload_id)
         )["data"]
         return response
 
-    def get_device_specs_dict(self) -> Dict[str, str]:
+    def get_device_specs_dict(self) -> dict[str, str]:
         if self.authenticator is not None:
             # The specs are public: an expired CLI login must not block them.
             try:
-                response: Dict[str, str] = self._authenticated_request(
+                response: dict[str, str] = self._authenticated_request(
                     "GET", self._get_url("get_devices_specs")
                 )["data"]
                 return response
@@ -583,7 +582,7 @@ class HTTPClient:
 
         return self.get_public_device_specs()
 
-    def get_public_device_specs(self) -> Dict[str, str]:
+    def get_public_device_specs(self) -> dict[str, str]:
         request_with_retry = retry_http_error(
             max_retries=5,
             retry_status_code={408, 425, 429, 500, 502, 504},
@@ -605,8 +604,8 @@ class HTTPClient:
         self,
         batch_id: str,
         tags: list[str],
-    ) -> Dict[str, str]:
-        response: Dict[str, Any] = self._authenticated_request(
+    ) -> dict[str, str]:
+        response: dict[str, Any] = self._authenticated_request(
             "PATCH",
             self._get_url("set_batch_tags", batch_id=batch_id),
             tags,
@@ -615,8 +614,8 @@ class HTTPClient:
 
     def get_all_active_projects(
         self,
-    ) -> List[Dict[str, Any]]:
-        response: List[Dict[str, Any]] = self._authenticated_request(
+    ) -> list[dict[str, Any]]:
+        response: list[dict[str, Any]] = self._authenticated_request(
             "GET",
             self._get_url("get_all_active_projects"),
             params={"project_status": "ACTIVE"},

@@ -1,6 +1,7 @@
 import abc
 import re
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 from uuid import uuid4
 
 import requests_mock
@@ -25,7 +26,7 @@ class BaseMockServer(abc.ABC):
     ```
     """
 
-    def __init__(self, endpoints: Optional[Endpoints] = None):
+    def __init__(self, endpoints: Endpoints | None = None):
         self.mocker = requests_mock.Mocker()
         self.endpoints = endpoints
         if self.endpoints is None:

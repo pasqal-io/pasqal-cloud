@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -21,7 +21,7 @@ class PaginatedResponse(BaseModel):
 
     total: int
     offset: int
-    results: List[Any]
+    results: list[Any]
 
 
 class JobCancellationResponse(BaseModel):
@@ -34,8 +34,8 @@ class JobCancellationResponse(BaseModel):
         not be cancelled.
     """
 
-    jobs: List[Job]
-    errors: Dict[UUID, str]
+    jobs: list[Job]
+    errors: dict[UUID, str]
 
 
 class BatchCancellationResponse(BaseModel):
@@ -48,5 +48,5 @@ class BatchCancellationResponse(BaseModel):
         not be cancelled.
     """
 
-    batches: List[Batch]
-    errors: Dict[UUID, str]
+    batches: list[Batch]
+    errors: dict[UUID, str]

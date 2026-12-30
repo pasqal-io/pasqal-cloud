@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 from urllib.parse import urlencode
 from uuid import UUID
 
@@ -20,16 +20,16 @@ def convert_to_serializable(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, UUID):
         return str(value)
-    if isinstance(value, (List, Tuple)):
+    if isinstance(value, (list, tuple)):
         return [convert_to_serializable(v) for v in value]
-    if isinstance(value, Dict):
+    if isinstance(value, dict):
         return {k: convert_to_serializable(v) for k, v in value.items()}
     return value
 
 
 def build_query_params(
-    filters: Optional[Dict[str, Any]] = None,
-    pagination_params: Optional[Dict[str, int]] = None,
+    filters: dict[str, Any] | None = None,
+    pagination_params: dict[str, int] | None = None,
 ) -> str:
     """Convert filters to a URL-encoded query parameter string.
 

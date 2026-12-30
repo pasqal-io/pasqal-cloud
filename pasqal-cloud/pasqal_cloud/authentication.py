@@ -4,7 +4,7 @@ import time
 import warnings
 from abc import ABC, abstractmethod
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any
 
 import requests
 import tenacity
@@ -26,7 +26,7 @@ from pasqal_cloud.endpoints import (
 
 
 class HTTPBearerAuthenticator(AuthBase):
-    def __init__(self, token_provider: Optional[TokenProvider]):
+    def __init__(self, token_provider: TokenProvider | None):
         if not token_provider:
             raise Exception("The authenticator needs a token provider.")
         self.token_provider = token_provider
@@ -61,7 +61,7 @@ class ExpiringTokenProvider(TokenProvider, ABC):
     PasswordGrantTokenProvider for an implementation example.
     """
 
-    __token_cache: Optional[tuple[datetime, str]] = None
+    __token_cache: tuple[datetime, str] | None = None
     expiry_window: timedelta = timedelta(minutes=1.0)
 
     @abstractmethod
@@ -318,7 +318,7 @@ class ClientCredentialsTokenProvider(ExpiringTokenProvider):
         """
         self.client_id = client_id
         self.client_secret = client_secret
-        self.profile: Optional[PasqalCloudProfile] = None
+        self.profile: PasqalCloudProfile | None = None
 
     def _query_token(self) -> dict[str, Any]:
         if self.profile is None:

@@ -30,6 +30,10 @@ select = [
     "FLY",
     "PERF",
     "RUF",
+    # Deprecated typing constructs
+    "UP006",
+    "UP007",
+    "UP035",
 ]
 ignore = [
     "W191",
