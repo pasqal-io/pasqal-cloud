@@ -48,7 +48,7 @@ fixable = ["ALL"]
 unfixable = []
 
 # Excluded paths to lint
-exclude = []
+exclude = ["*.ipynb"]
 
 [tool.ruff.lint.isort]
 # Order imports by type, which is determined by case, in addition to alphabetically.

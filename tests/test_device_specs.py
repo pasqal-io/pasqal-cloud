@@ -5,8 +5,8 @@ from uuid import uuid4
 
 import pytest
 import requests_mock
-from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 from pasqal_cloud.errors import DeviceSpecsFetchingError
+from pasqal_cloud.pasqal_cloud_client import PasqalCloudClient
 
 from tests.test_doubles.authentication import FakeAuth0AuthenticationSuccess
 

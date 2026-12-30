@@ -3,7 +3,7 @@ import math
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from typing import TYPE_CHECKING, Callable, Iterable, Optional, Tuple, Type, TypeVar
+from typing import Callable, Iterable, Optional, Tuple, Type, TYPE_CHECKING, TypeVar
 
 from requests import HTTPError
 from typing_extensions import ParamSpec
@@ -38,7 +38,7 @@ def _retry_after_seconds(response: "Response") -> int | None:
     return max(math.ceil((target - now).total_seconds()), 0)
 
 
-def retry_http_error(
+def retry_http_error(  # noqa: C901
     max_retries: int = 5,
     retry_status_code: Optional[Iterable[int]] = None,
     retry_exceptions: Optional[Tuple[Type[Exception]]] = None,

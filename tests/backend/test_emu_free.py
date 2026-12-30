@@ -2,12 +2,12 @@ from uuid import uuid4
 
 import pytest
 import requests_mock
+from pasqal_cloud.backends import RemoteEmuFreeBackend
+from pasqal_cloud.pasqal_cloud_connection import PasqalCloudConnection
 from pulser import AnalogDevice, Register, Sequence
 from pulser.backend import BitStrings, CorrelationMatrix
 from pulser.backend.config import EmulationConfig
 from pulser.backend.remote import JobParams
-from pasqal_cloud.backends import RemoteEmuFreeBackend
-from pasqal_cloud.pasqal_cloud_connection import PasqalCloudConnection
 
 from tests.test_doubles.authentication import FakeTokenProvider
 

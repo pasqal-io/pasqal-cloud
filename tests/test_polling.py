@@ -1,13 +1,10 @@
-import time
-from typing import Any, Dict, List
-from unittest.mock import patch
+from typing import Dict
 
 import pytest
-
 from pasqal_cloud.utils.polling import (
-    NON_TERMINAL_STATUSES,
     batch_still_running,
     job_still_running,
+    NON_TERMINAL_STATUSES,
 )
 
 
@@ -51,4 +48,4 @@ class TestPredicates:
         assert job_still_running({}) is False
 
     def test_non_terminal_statuses_matches_predicate_semantics(self) -> None:
-        assert NON_TERMINAL_STATUSES == frozenset({"PENDING", "RUNNING"})
+        assert frozenset({"PENDING", "RUNNING"}) == NON_TERMINAL_STATUSES

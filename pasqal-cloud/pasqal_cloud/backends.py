@@ -15,11 +15,9 @@
 
 from __future__ import annotations
 
-import warnings
 from typing import Any, ClassVar
 
 import pulser
-from pasqal_cloud.device.device_types import DeviceTypeName
 from pulser.backend import BitStrings, EmulationConfig, EmulatorBackend
 from pulser.backend.remote import (
     JobParams,
@@ -27,6 +25,8 @@ from pulser.backend.remote import (
     RemoteConnection,
     RemoteResults,
 )
+
+from pasqal_cloud.device.device_types import DeviceTypeName
 
 
 class RemoteEmulatorBackend(RemoteBackend, EmulatorBackend):  # type: ignore[misc]
@@ -64,11 +64,11 @@ class RemoteEmulatorBackend(RemoteBackend, EmulatorBackend):  # type: ignore[mis
 
     def _submit_kwargs(self) -> dict[str, Any]:
         """Keyword arguments given to any call to RemoteConnection.submit()."""
-        return dict(
-            batch_id=self._batch_id,
-            backend_configuration=self._config,
-            device_type=self._device_type,
-        )
+        return {
+            "batch_id": self._batch_id,
+            "backend_configuration": self._config,
+            "device_type": self._device_type,
+        }
 
 
 class RemoteMPSBackend(RemoteEmulatorBackend):

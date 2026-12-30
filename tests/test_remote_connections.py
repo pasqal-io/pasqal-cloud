@@ -26,7 +26,14 @@ from uuid import uuid4
 import numpy as np
 import pulser
 import pytest
-from pasqal_cloud import DeviceTypeName
+from pasqal_cloud import (
+    DeviceTypeName,
+    Endpoints,
+    ovh,
+    OVHConnection,
+    PasqalCloudConnection,
+)
+from pasqal_cloud.ovh import MissingEnvironmentVariableError, OvhClient
 from pasqal_cloud.utils.constants import BatchStatus as SDKBatchStatus
 from pulser.backend.config import EmulatorConfig
 from pulser.backend.remote import (
@@ -39,8 +46,6 @@ from pulser.devices import DigitalAnalogDevice
 from pulser.register.special_layouts import SquareLatticeLayout
 from pulser.result import SampledResult
 from pulser.sequence import Sequence
-from pasqal_cloud import Endpoints, ovh, OVHConnection, PasqalCloudConnection
-from pasqal_cloud.ovh import MissingEnvironmentVariableError, OvhClient
 
 root = Path(__file__).parent.parent
 

@@ -4,7 +4,6 @@ from warnings import warn
 from pydantic import BaseModel, ConfigDict, field_validator, PrivateAttr, ValidationInfo
 from requests import HTTPError
 
-from pasqal_cloud.http_client import HTTPClient
 from pasqal_cloud.device import DeviceTypeName
 from pasqal_cloud.device.configuration import (
     BaseConfig,
@@ -19,6 +18,7 @@ from pasqal_cloud.errors import (
     JobCreationError,
     JobRetryError,
 )
+from pasqal_cloud.http_client import HTTPClient
 from pasqal_cloud.job import create_jobs_to_api_payload, CreateJob, Job
 from pasqal_cloud.utils.polling import batch_still_running, poll_status
 

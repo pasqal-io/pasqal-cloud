@@ -523,9 +523,8 @@ class TestJob:
 
         assert self.sdk.get_job_status(self.job_id) == JobStatus[status_name]
 
-    def test_get_job_status_wraps_http_error(
-        self, mock_request_exception: requests_mock.mocker.Mocker
-    ):
+    @pytest.mark.usefixtures("mock_request_exception")
+    def test_get_job_status_wraps_http_error(self):
         with pytest.raises(JobFetchingError):
             self.sdk.get_job_status(self.job_id)
 

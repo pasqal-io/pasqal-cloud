@@ -3,8 +3,8 @@ from typing import Any, Dict, List, Optional, TypedDict, Union
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 from requests import HTTPError
 
-from pasqal_cloud.http_client import HTTPClient
 from pasqal_cloud.errors import JobCancellingError
+from pasqal_cloud.http_client import HTTPClient
 from pasqal_cloud.utils.jsend import JobResult
 
 
