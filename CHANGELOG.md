@@ -15,6 +15,11 @@ All notable changes to this project will be documented in this file.
       response (`PASQAL_CLOUD_LONG_REQUEST_TIMEOUT`) and are only retried when
       not processed by the server (429, connect timeout), to avoid duplicates
 
+### pulser-pasqal
+
+* The deprecated `pulser-pasqal` package is removed and no longer released: use `pasqal-cloud`, see the
+  [migration guide](https://pasqal-io.github.io/pasqal-cloud/latest/migrating-from-pulser-pasqal/)
+
 ## [0.25.0]
 
 ### pasqal-cloud

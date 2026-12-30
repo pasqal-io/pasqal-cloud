@@ -10,13 +10,9 @@ cd "${repo_dir}"
 # Removing existing files in /dist
 rm -rf dist
 
-# Build the packages
-for pkg in pasqal-cloud pulser-pasqal
-do
-  echo "Packaging $pkg"
-  python -m build $pkg --sdist --wheel --outdir dist/
-  rm -r $pkg/build
-done
+# Build the package
+python -m build pasqal-cloud --sdist --wheel --outdir dist/
+rm -r pasqal-cloud/build
 
 echo "Built distributions:"
 ls dist
