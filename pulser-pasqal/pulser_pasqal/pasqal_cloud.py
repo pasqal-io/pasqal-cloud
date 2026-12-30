@@ -16,9 +16,8 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Mapping
 from dataclasses import fields
-from typing import Any, cast
+from typing import Any, Mapping, Type, cast
 
 import pasqal_cloud
 import tenacity
@@ -39,7 +38,7 @@ from pulser.json.abstract_repr.deserializer import deserialize_device
 from pulser.json.utils import make_json_compatible
 from pulser.result import SampledResult
 
-EMU_TYPE_TO_CONFIG: dict[pasqal_cloud.EmulatorType, type[BaseConfig]] = {
+EMU_TYPE_TO_CONFIG: dict[pasqal_cloud.EmulatorType, Type[BaseConfig]] = {
     pasqal_cloud.EmulatorType.EMU_FREE: EmuFreeConfig,
     pasqal_cloud.EmulatorType.EMU_TN: EmuTNConfig,
 }
