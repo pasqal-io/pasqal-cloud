@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
       # Before checkout so git trusts the fixed store, see https://emudhra.we-have-a-problem.com/
@@ -71,8 +71,8 @@ jobs:
         run: |
           pip install ./pasqal-cloud[dev]
 
-      - name: Run pre-commit hooks on all files only for Python 3.10
-        if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10' }}
+      - name: Run pre-commit hooks on all files only for Python 3.11
+        if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' }}
         run: |
           pip install pre-commit
           pre-commit run --all-files
@@ -81,7 +81,7 @@ jobs:
         run: |
           pytest -vvv --cov
 
-      - name: Mypy checks only for Python 3.10
-        if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10' }}
+      - name: Mypy checks only for Python 3.11
+        if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' }}
         run: |
           mypy

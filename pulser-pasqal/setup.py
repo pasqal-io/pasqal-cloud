@@ -49,7 +49,7 @@ setup(
     author="Pulser Development Team",
     maintainer="Pasqal Cloud Services",
     maintainer_email="pcs@pasqal.io",
-    python_requires=">=3.8",
+    python_requires=">=3.11",
     license="Apache 2.0",
     classifiers=[
         "Development Status :: 3 - Alpha",

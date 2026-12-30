@@ -18,7 +18,7 @@ It implements the Pulser [`RemoteConnection`](https://docs.pasqal.com/pulser/) i
 
 ## Getting started
 
-To install the latest release of the `pasqal-cloud` (formerly pasqal-sdk), have Python 3.10 or higher installed, then
+To install the latest release of the `pasqal-cloud` (formerly pasqal-sdk), have Python 3.11 or higher installed, then
 use pip:
 
 ```bash

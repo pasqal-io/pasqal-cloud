@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### pasqal-cloud
 
+* Drop support for Python 3.10 (end of life), Python 3.11 or higher is required
 * A username/password login answered with a non-JSON error (e.g. an HTML page) raises
   `TokenProviderError` with the HTTP status instead of a `JSONDecodeError`
 * Fixes
