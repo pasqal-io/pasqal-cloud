@@ -1,6 +1,6 @@
 import contextlib
 from datetime import datetime
-from typing import Any, Dict, List, Union
+from typing import Any
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
@@ -233,7 +233,7 @@ class TestJob:
     def test_get_jobs_with_filters_success(
         self,
         mock_request: Any,
-        filters: Union[JobFilters, None],
+        filters: JobFilters | None,
     ):
         """
         As a user using the SDK with proper credentials,
@@ -243,7 +243,7 @@ class TestJob:
         response = self.sdk.get_jobs(filters=filters)
         assert isinstance(response, PaginatedResponse)
         assert isinstance(response.total, int)
-        assert isinstance(response.results, List)
+        assert isinstance(response.results, list)
         for item in response.results:
             assert isinstance(item, Job)
         assert mock_request.last_request.method == "GET"
@@ -282,7 +282,7 @@ class TestJob:
         response = self.sdk.get_jobs(pagination_params=pagination)
         assert isinstance(response, PaginatedResponse)
         assert isinstance(response.total, int)
-        assert isinstance(response.results, List)
+        assert isinstance(response.results, list)
         for item in response.results:
             assert isinstance(item, Job)
         assert mock_request.last_request.method == "GET"
@@ -398,7 +398,7 @@ class TestJob:
     def test_cancel_jobs_success(
         self,
         mock_request: Any,
-        filters: Union[CancelJobFilters, None],
+        filters: CancelJobFilters | None,
     ):
         """
         As a user using the SDK with proper credentials,
@@ -416,7 +416,7 @@ class TestJob:
             assert isinstance(k, UUID)
             assert isinstance(v, str)
 
-        assert isinstance(response.errors, Dict)
+        assert isinstance(response.errors, dict)
 
         assert mock_request.last_request.method == "PATCH"
 

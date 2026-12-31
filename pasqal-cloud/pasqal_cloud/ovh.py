@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import Any, Dict
+from typing import Any
 
 from pasqal_cloud.authentication import TokenProvider
 from pasqal_cloud.http_client import HTTPClient
@@ -25,7 +25,7 @@ class OvhClient(HTTPClient):
     def project_id(self, _project_id: str) -> None:
         self._project_id = ""
 
-    def _get_api_urls(self) -> Dict[str, str]:
+    def _get_api_urls(self) -> dict[str, str]:
         base_url = f"{self.endpoints.core}/api/v1/third-party-access/ovh"
         return {
             # Batch endpoints
@@ -48,7 +48,7 @@ class OvhClient(HTTPClient):
             "is not supported by the OVH client."
         )
 
-    def get_device_specs_dict(self) -> Dict[str, str]:
+    def get_device_specs_dict(self) -> dict[str, str]:
         # We cannot just swap the endpoint with `get_public_device_specs()`,
         # because `get_device_specs` returns a dict (device : spec),
         # while `get_public_device_specs` returns a list of devices

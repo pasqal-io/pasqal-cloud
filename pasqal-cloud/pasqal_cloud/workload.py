@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import requests
 from pydantic import BaseModel, ConfigDict, field_validator, PrivateAttr
@@ -46,14 +46,14 @@ class Workload(BaseModel):
     _client: HTTPClient = PrivateAttr()
     backend: str
     workload_type: str
-    config: Dict[str, Any]
+    config: dict[str, Any]
     created_at: str
     updated_at: str
-    errors: Optional[List[str]] = None
-    start_timestamp: Optional[str] = None
-    end_timestamp: Optional[str] = None
-    result_link: Optional[str] = None
-    result: Optional[Dict[str, Any]] = None
+    errors: list[str] | None = None
+    start_timestamp: str | None = None
+    end_timestamp: str | None = None
+    result_link: str | None = None
+    result: dict[str, Any] | None = None
 
     model_config = ConfigDict(
         extra="allow", arbitrary_types_allowed=True, validate_default=True
@@ -66,7 +66,7 @@ class Workload(BaseModel):
         super().__init__(**data)
         self._client = data["_client"]
 
-    def cancel(self) -> Dict[str, Any]:
+    def cancel(self) -> dict[str, Any]:
         """Cancel the current job on the PCS."""
         try:
             workload_rsp = self._client.cancel_workload(self.id)
@@ -77,9 +77,9 @@ class Workload(BaseModel):
 
     @field_validator("result")
     def result_link_to_result(
-        cls, result: Optional[Dict[str, Any]], info: ValidationInfo
-    ) -> Optional[Dict[str, Any]]:
-        result_link: Optional[str] = info.data.get("result_link")
+        cls, result: dict[str, Any] | None, info: ValidationInfo
+    ) -> dict[str, Any] | None:
+        result_link: str | None = info.data.get("result_link")
         if result or not result_link:
             return result
         try:

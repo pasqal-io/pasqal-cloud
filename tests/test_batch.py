@@ -1,7 +1,8 @@
 import contextlib
 import json
+from collections.abc import Generator
 from datetime import datetime
-from typing import Any, Dict, Generator, List, Optional, Union
+from typing import Any
 from unittest.mock import patch
 from uuid import UUID, uuid4
 
@@ -48,7 +49,7 @@ from tests.utils import build_query_params, mock_500_http_error_response
 
 class TestBatch:
     @pytest.fixture
-    def load_mock_batch_json_response(self) -> Dict[str, Any]:
+    def load_mock_batch_json_response(self) -> dict[str, Any]:
         with open("tests/fixtures/core-fast/api/v1/batches/_.POST.json") as f:
             return json.load(f)
 
@@ -160,7 +161,7 @@ class TestBatch:
 
     @pytest.mark.parametrize("emulator", EmulatorType.list())
     def test_create_batch_with_emulator_raises_warning(
-        self, emulator: Optional[str], mock_request: requests_mock.mocker.Mocker
+        self, emulator: str | None, mock_request: requests_mock.mocker.Mocker
     ):
         """
         Test that using emulator at batch definition is still accepted but will
@@ -265,7 +266,7 @@ class TestBatch:
         assert isinstance(batch_requested, BatchModel)
 
     def test_refresh_updates_queue_info(
-        self, batch: Batch, batch_data_fixture: Dict[str, Any]
+        self, batch: Batch, batch_data_fixture: dict[str, Any]
     ):
         """Refreshing sets the queue info of a queued batch and clears it once
         the batch has started."""
@@ -361,7 +362,7 @@ class TestBatch:
         self,
         batch: Batch,
         mock_request: requests_mock.mocker.Mocker,
-        load_mock_batch_json_response: Dict[str, Any],
+        load_mock_batch_json_response: dict[str, Any],
     ):
         mock_request.reset_mock()
         # Override the batch id so that we load the right API fixtures
@@ -622,7 +623,7 @@ class TestBatch:
     def test_rebatch_success(
         self,
         mock_request: requests_mock.mocker.Mocker,
-        filters: Union[RebatchFilters, None],
+        filters: RebatchFilters | None,
     ):
         """
         As a user using the SDK with proper credentials,
@@ -871,7 +872,7 @@ class TestBatch:
     def test_get_batches_with_filters_success(
         self,
         mock_request: Any,
-        filters: Union[BatchFilters, None],
+        filters: BatchFilters | None,
     ):
         """
         As a user using the SDK with proper credentials,
@@ -881,7 +882,7 @@ class TestBatch:
         response = self.sdk.get_batches(filters=filters)
         assert isinstance(response, PaginatedResponse)
         assert isinstance(response.total, int)
-        assert isinstance(response.results, List)
+        assert isinstance(response.results, list)
         for item in response.results:
             assert isinstance(item, Batch)
         assert mock_request.last_request.method == "GET"
@@ -919,7 +920,7 @@ class TestBatch:
         response = self.sdk.get_batches(pagination_params=pagination)
         assert isinstance(response, PaginatedResponse)
         assert isinstance(response.total, int)
-        assert isinstance(response.results, List)
+        assert isinstance(response.results, list)
         for item in response.results:
             assert isinstance(item, Batch)
         assert mock_request.last_request.method == "GET"
@@ -1028,7 +1029,7 @@ class TestBatch:
         for item in response.batches:
             assert isinstance(item, Batch)
 
-        assert isinstance(response.errors, Dict)
+        assert isinstance(response.errors, dict)
 
         assert mock_request.last_request.method == "PATCH"
 

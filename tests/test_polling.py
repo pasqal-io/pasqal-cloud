@@ -1,5 +1,3 @@
-from typing import Dict
-
 import pytest
 from pasqal_cloud.utils.polling import (
     batch_still_running,
@@ -22,7 +20,7 @@ class TestPredicates:
         ],
     )
     def test_batch_still_running_reads_jobs_count_per_status(
-        self, counts: Dict[str, int], expected: bool
+        self, counts: dict[str, int], expected: bool
     ) -> None:
         assert batch_still_running({"jobs_count_per_status": counts}) is expected
 

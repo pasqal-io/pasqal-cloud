@@ -1,12 +1,12 @@
 import functools
 import math
 import time
+from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from typing import Callable, Iterable, Optional, Tuple, Type, TYPE_CHECKING, TypeVar
+from typing import ParamSpec, TYPE_CHECKING, TypeVar
 
 from requests import HTTPError
-from typing_extensions import ParamSpec
 
 if TYPE_CHECKING:
     from requests import Response
@@ -40,8 +40,8 @@ def _retry_after_seconds(response: "Response") -> int | None:
 
 def retry_http_error(  # noqa: C901
     max_retries: int = 5,
-    retry_status_code: Optional[Iterable[int]] = None,
-    retry_exceptions: Optional[Tuple[Type[Exception]]] = None,
+    retry_status_code: Iterable[int] | None = None,
+    retry_exceptions: tuple[type[Exception]] | None = None,
 ) -> Callable[[Callable[..., RT]], Callable[..., RT]]:
     """
     Decorator to retry an HTTP call when an HTTPError is encountered.

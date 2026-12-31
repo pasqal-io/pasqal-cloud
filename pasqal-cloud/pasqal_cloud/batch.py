@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional, Type, Union
+from typing import Any
 from warnings import warn
 
 from pydantic import BaseModel, ConfigDict, field_validator, PrivateAttr, ValidationInfo
@@ -84,20 +84,20 @@ class Batch(BaseModel):
     user_id: str
     status: str
     _client: HTTPClient = PrivateAttr()
-    _ordered_jobs: Optional[List[Job]] = PrivateAttr(default=None)
+    _ordered_jobs: list[Job] | None = PrivateAttr(default=None)
     jobs_count: int = 0
-    jobs_count_per_status: Dict[str, int] = {}
-    webhook: Optional[str] = None
-    start_datetime: Optional[str] = None
-    end_datetime: Optional[str] = None
-    device_status: Optional[str] = None
-    parent_id: Optional[str] = None
-    configuration: Union[BaseConfig, Dict[str, Any], None] = None
-    backend_configuration: Optional[str] = None
-    tags: Optional[list[str]] = None
-    queue_position: Optional[int] = None
-    estimated_start_seconds: Optional[int] = None
-    _sequence_builder: Optional[str] = None
+    jobs_count_per_status: dict[str, int] = {}
+    webhook: str | None = None
+    start_datetime: str | None = None
+    end_datetime: str | None = None
+    device_status: str | None = None
+    parent_id: str | None = None
+    configuration: BaseConfig | dict[str, Any] | None = None
+    backend_configuration: str | None = None
+    tags: list[str] | None = None
+    queue_position: int | None = None
+    estimated_start_seconds: int | None = None
+    _sequence_builder: str | None = None
     _sequence_builder_fetched: bool = PrivateAttr(default=False)
 
     model_config = ConfigDict(extra="allow", arbitrary_types_allowed=True)
@@ -119,7 +119,7 @@ class Batch(BaseModel):
             ]
 
     @property
-    def sequence_builder(self) -> Optional[str]:
+    def sequence_builder(self) -> str | None:
         if not self._sequence_builder_fetched:
             batch_response = self._client.get_batch(self.id)
             self._sequence_builder = batch_response["sequence_builder"]
@@ -128,7 +128,7 @@ class Batch(BaseModel):
         return self._sequence_builder
 
     @property
-    def ordered_jobs(self) -> List[Job]:
+    def ordered_jobs(self) -> list[Job]:
         if self._ordered_jobs is None:
             raw_jobs = self._client.get_batch_jobs(batch_id=self.id)
             self._ordered_jobs = [
@@ -141,7 +141,7 @@ class Batch(BaseModel):
         self._ordered_jobs = value
 
     @property
-    def jobs(self) -> Dict[str, Job]:
+    def jobs(self) -> dict[str, Job]:
         """Once the 'ordered_jobs' is built, we need to keep the 'jobs' attribute
         for backward compatibility with the code written by the users of the sdk
         """
@@ -161,12 +161,12 @@ class Batch(BaseModel):
     @field_validator("configuration", mode="before")
     def _load_configuration(
         cls,
-        configuration: Union[Dict[str, Any], BaseConfig, None],
+        configuration: dict[str, Any] | BaseConfig | None,
         info: ValidationInfo,
-    ) -> Optional[BaseConfig]:
+    ) -> BaseConfig | None:
         if not isinstance(configuration, dict):
             return configuration
-        conf_class: Type[BaseConfig] = BaseConfig
+        conf_class: type[BaseConfig] = BaseConfig
         if info.data["device_type"] == DeviceTypeName.EMU_TN:
             conf_class = EmuTNConfig
         elif info.data["device_type"] == DeviceTypeName.EMU_FREE:
@@ -181,7 +181,7 @@ class Batch(BaseModel):
 
     def add_jobs(
         self,
-        jobs: List[CreateJob],
+        jobs: list[CreateJob],
         wait: bool = False,
     ) -> None:
         """Add some jobs to batch for execution on PCS and returns the updated batch.
@@ -277,7 +277,7 @@ class Batch(BaseModel):
     def _wait_for_terminal(self) -> None:
         """Poll the batch-status endpoint until no PENDING/RUNNING jobs remain."""
 
-        def fetch_status() -> Dict[str, Any]:
+        def fetch_status() -> dict[str, Any]:
             try:
                 return self._client.get_batch_status(self.id)
             except HTTPError as e:
@@ -285,7 +285,7 @@ class Batch(BaseModel):
 
         poll_status(fetcher=fetch_status, should_continue=batch_still_running)
 
-    def _update_from_api_response(self, data: Dict[str, Any]) -> None:
+    def _update_from_api_response(self, data: dict[str, Any]) -> None:
         """Update the instance in place with the response body of the batch API"""
         updated_batch = Batch(**data, _client=self._client)
         # Private fields are not exposed by the model_fields method, so we need to

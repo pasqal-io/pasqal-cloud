@@ -1,11 +1,10 @@
 import json
-from typing import Optional
 
 from requests import ConnectionError, HTTPError, Response
 
 
 class ExceptionWithResponseContext(BaseException):
-    def __init__(self, msg: str, e: Optional[HTTPError] = None):
+    def __init__(self, msg: str, e: HTTPError | None = None):
         if not e:
             return super().__init__(msg)
 

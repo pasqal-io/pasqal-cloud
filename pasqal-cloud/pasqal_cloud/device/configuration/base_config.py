@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, fields
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pasqal_cloud.device.configuration.result_type import ResultType
 
@@ -36,8 +36,8 @@ class BaseConfig:
 
     strict_validation: bool = False
     """Whether to validate an emulator job as though it were for FRESNEL."""
-    extra_config: Optional[Dict[str, Any]] = None
-    result_types: Optional[List[ResultType]] = None
+    extra_config: dict[str, Any] | None = None
+    result_types: list[ResultType] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Converts the configuration to a dictionary.
@@ -81,7 +81,7 @@ class BaseConfig:
         return res
 
     @property
-    def allowed_result_types(self) -> List[ResultType]:
+    def allowed_result_types(self) -> list[ResultType]:
         return [ResultType.COUNTER]
 
     def _validate(self) -> None:

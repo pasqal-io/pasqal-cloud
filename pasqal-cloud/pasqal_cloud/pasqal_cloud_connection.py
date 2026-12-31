@@ -15,7 +15,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, cast, Mapping, ParamSpec, TypeVar
+from collections.abc import Callable, Mapping
+from typing import Any, cast, ParamSpec, TypeVar
 
 import tenacity
 from pulser import Sequence
