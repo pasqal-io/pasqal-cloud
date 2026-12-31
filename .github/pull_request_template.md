@@ -22,10 +22,6 @@
 
 - [ ] The title of the PR follows the right format: [{Label}] {Short Message}. Label examples: IMPROVEMENT, FIX, REFACTORING... Short message is about what your PR changes.
 
-#### Versioning (PASQAL developers only)
-
-- [ ] Update the version of pasqal-cloud in `VERSION.txt` following the changes in your PR and by using [semantic versioning](https://semver.org/).
-
 #### Documentation
 
 - [ ] Update CHANGELOG.md with a description explaining briefly the changes to the users.
@@ -39,6 +35,6 @@
 - [ ] Update and run the internal tests while targeting the branch of this PR.
  If your PR hasn't changed any functionality, it still needs to be validated against internal tests.
 
-#### After updating the version (PASQAL developers only)
+#### After releasing a new version (PASQAL developers only)
 
 - [ ] Open a PR on the internal tests that updates the version used for the pasqal-cloud backward compatibility tests.

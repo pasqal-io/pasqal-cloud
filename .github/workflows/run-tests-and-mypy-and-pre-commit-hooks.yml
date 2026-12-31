@@ -21,9 +21,6 @@ concurrency:
   # Superseded pull request runs are pointless; runs on main/dev are not.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  PIP_CONSTRAINT: ${{ github.workspace }}/.github/constraints.txt
-
 jobs:
   unit_tests:
     # Draft pull requests are not gated.
@@ -56,32 +53,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Upgrade pip and certifi
-        run: |
-          # Pinned pip >= 26.2.2 for the eMudhra/emSign CA incident, see https://discuss.python.org/t/information-for-python-users-regarding-emudhra-emsign-ca-certificate-security-incident/109576
-          python -m pip install "pip @ https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl#sha256=fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
-          python -m pip install --upgrade pip certifi
-
-      - name: Install main dependencies
-        run: |
-          pip install ./pasqal-cloud[dev]
+      - name: Install dependencies
+        run: uv sync --locked
 
       - name: Run pre-commit hooks on all files only for Python 3.11
         if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' }}
         run: |
-          pip install pre-commit
-          pre-commit run --all-files
+          uv run --no-sync pre-commit run --all-files
 
       - name: Perform unit tests
         run: |
-          pytest -vvv --cov
+          uv run --no-sync pytest -vvv --cov
 
       - name: Mypy checks only for Python 3.11
         if: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11' }}
         run: |
-          mypy
+          uv run --no-sync mypy
